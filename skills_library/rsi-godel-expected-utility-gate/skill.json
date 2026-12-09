@@ -1,0 +1,116 @@
+{
+  "skill_id": "rsi-godel-expected-utility-gate",
+  "name": "RSI Godel Machine Expected-Utility Switch Gate (L3)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L3",
+  "status": "active",
+  "domain": "recursive_meta_optimization",
+  "purpose": "Enforce Schmidhuber's formal switch condition: E[U(candidate)] - uncertainty_margin > E[U(current)] + switch_cost.",
+  "description": "L3 formal utility switch gate derived from Schmidhuber's Godel Machine (2003/2007).",
+  "tags": [
+    "L3",
+    "godel-machine",
+    "expected-utility",
+    "formal-gate",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "current_utility",
+      "candidate_utility",
+      "candidate_std",
+      "switch_cost"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "approve_switch",
+      "lower_confidence_gain"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    u_curr = float(inputs['current_utility'])\n    u_cand = float(inputs['candidate_utility'])\n    std = max(0.0, float(inputs['candidate_std']))\n    z = float(inputs.get('confidence_z', 1.96))\n    cost = max(0.0, float(inputs['switch_cost']))\n    lcb_gain = round((u_cand - z * std) - (u_curr + cost), 5)\n    return {'approve_switch': lcb_gain > 0.0, 'lower_confidence_gain': lcb_gain}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "approves_statistically_positive_gain",
+      "inputs": {
+        "current_utility": 0.6,
+        "candidate_utility": 0.85,
+        "candidate_std": 0.05,
+        "switch_cost": 0.02
+      },
+      "expected_output": {
+        "approve_switch": true,
+        "lower_confidence_gain": 0.132
+      },
+      "description": ""
+    },
+    {
+      "name": "rejects_high_variance_noise",
+      "inputs": {
+        "current_utility": 0.6,
+        "candidate_utility": 0.7,
+        "candidate_std": 0.1,
+        "switch_cost": 0.02
+      },
+      "expected_output": {
+        "approve_switch": false,
+        "lower_confidence_gain": -0.116
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.923099+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

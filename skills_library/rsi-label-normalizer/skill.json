@@ -1,0 +1,112 @@
+{
+  "skill_id": "rsi-label-normalizer",
+  "name": "RSI Declarative Label Normalizer",
+  "version": "1.0.0",
+  "kind": "declarative",
+  "level": "L0",
+  "status": "active",
+  "domain": "data_transformation",
+  "purpose": "Normalize string labels via zero-exec declarative rules.",
+  "description": "L0 declarative skill demonstrating safe rule-based execution without Python exec().",
+  "tags": [
+    "L0",
+    "declarative",
+    "normalization"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "label"
+    ],
+    "properties": {
+      "label": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "label"
+    ],
+    "properties": {
+      "label": {
+        "type": "string"
+      }
+    }
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": {
+    "field_transforms": {
+      "label": {
+        "source": "label",
+        "ops": [
+          "strip",
+          "lower"
+        ]
+      }
+    }
+  },
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "trim_lower",
+      "inputs": {
+        "label": "  ML Compute  "
+      },
+      "expected_output": {
+        "label": "ml compute"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865676+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

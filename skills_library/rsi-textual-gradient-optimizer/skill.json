@@ -1,0 +1,88 @@
+{
+  "skill_id": "rsi-textual-gradient-optimizer",
+  "name": "RSI Textual Gradient Optimizer (L1)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_improvement",
+  "purpose": "Compute natural-language loss gradients ('textual gradients') and apply one minimal variable update step to a skill.",
+  "description": "L1 textual backpropagation skill inspired by TextGrad (Stanford, Nature / arXiv:2406.07496).",
+  "tags": [
+    "L1",
+    "textgrad",
+    "textual-gradient",
+    "model_invocation"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "variable_text",
+      "loss_feedback"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "textual_gradient",
+      "updated_variable"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are a TextGrad textual-gradient optimizer.\nCurrent skill artifact (variable):\n{variable_text}\n\nObjective evaluator loss feedback:\n{loss_feedback}\n\nStep 1: Compute a concise 'textual_gradient' explaining exactly which lines/clauses caused the loss.\nStep 2: Apply that gradient to produce 'updated_variable'. Return strictly valid JSON.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.779018+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

@@ -1,0 +1,87 @@
+{
+  "skill_id": "rsi-evolutionary-archive-search",
+  "name": "RSI Bounded Evolutionary Archive Search (L3)",
+  "version": "1.0.0",
+  "kind": "declarative",
+  "level": "L3",
+  "status": "active",
+  "domain": "recursive_meta_optimization",
+  "purpose": "Govern how L2 meta-skill populations mutate, cross over, and stop under strict depth, wall-time, and USD bounds.",
+  "description": "L3 bounded recursive strategy inspired by OpenEvolve archive evolution and STOP self-taught optimization.",
+  "tags": [
+    "L3",
+    "recursive",
+    "evolutionary-archive",
+    "bounded"
+  ],
+  "input_schema": {
+    "type": "object"
+  },
+  "output_schema": {
+    "type": "object"
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": {
+    "meta_search_strategy": {
+      "strategy_id": "rsi-evolutionary-archive-search",
+      "version": "1.0.0",
+      "search_algorithm": "evolutionary_archive",
+      "population_size": 4,
+      "mutation_strength": 0.75,
+      "use_archive_crossover": true,
+      "max_recursion_depth": 2,
+      "max_l2_trials": 12
+    }
+  },
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865971+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

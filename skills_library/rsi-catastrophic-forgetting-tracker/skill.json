@@ -1,0 +1,124 @@
+{
+  "skill_id": "rsi-catastrophic-forgetting-tracker",
+  "name": "RSI Catastrophic Forgetting Tracker (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "continual_learning",
+  "purpose": "Compute continual-learning Backward Transfer (BWT) and worst-domain forgetting across skill evolution generations.",
+  "description": "L2 continual-learning monitor tracking Backward Transfer (Lopez-Paz & Ranzato) across domains.",
+  "tags": [
+    "L2",
+    "continual-learning",
+    "forgetting",
+    "bwt"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "initial_scores",
+      "current_scores"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "backward_transfer",
+      "max_forgetting",
+      "forgetting_alert"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    init_s = inputs.get('initial_scores', {})\n    curr_s = inputs.get('current_scores', {})\n    deltas = [float(curr_s[k]) - float(init_s[k]) for k in sorted(init_s.keys()) if k in curr_s]\n    if not deltas:\n        return {'backward_transfer': 0.0, 'max_forgetting': 0.0, 'forgetting_alert': False}\n    bwt = round(sum(deltas) / len(deltas), 4)\n    max_f = round(max(0.0, max(-d for d in deltas)), 4)\n    return {'backward_transfer': bwt, 'max_forgetting': max_f, 'forgetting_alert': max_f > 0.05}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "detects_forgetting",
+      "inputs": {
+        "initial_scores": {
+          "d1": 0.9,
+          "d2": 0.8
+        },
+        "current_scores": {
+          "d1": 0.7,
+          "d2": 0.9
+        }
+      },
+      "expected_output": {
+        "backward_transfer": -0.05,
+        "max_forgetting": 0.2,
+        "forgetting_alert": true
+      },
+      "description": ""
+    },
+    {
+      "name": "positive_transfer",
+      "inputs": {
+        "initial_scores": {
+          "d1": 0.8,
+          "d2": 0.8
+        },
+        "current_scores": {
+          "d1": 0.9,
+          "d2": 0.95
+        }
+      },
+      "expected_output": {
+        "backward_transfer": 0.125,
+        "max_forgetting": 0.0,
+        "forgetting_alert": false
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.370811+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

@@ -1,0 +1,90 @@
+{
+  "skill_id": "rsi-critic-tool-verifier",
+  "name": "RSI CRITIC Tool-Interactive Self-Corrector (L1)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L1",
+  "status": "active",
+  "domain": "verification",
+  "purpose": "Execute CRITIC's Verify -> Correct -> Verify cycle using external tool/interpreter feedback rather than blind LLM self-critique.",
+  "description": "L1 tool-grounded self-correction skill derived from CRITIC (Gou et al., ICLR 2024, arXiv:2305.11738).",
+  "tags": [
+    "L1",
+    "critic",
+    "tool-verification",
+    "self-correction",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "initial_output",
+      "tool_verification_feedback"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "is_correct",
+      "corrected_output",
+      "critique"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are a CRITIC tool-interactive verifier.\nInitial candidate output: {initial_output}\nExternal tool/sandbox verification feedback: {tool_verification_feedback}\nIf feedback proves correctness, set is_correct=true. Otherwise amend the output strictly grounded in tool feedback. Return valid JSON.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.923369+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

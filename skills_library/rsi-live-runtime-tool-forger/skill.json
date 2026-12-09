@@ -1,0 +1,89 @@
+{
+  "skill_id": "rsi-live-runtime-tool-forger",
+  "name": "RSI Live Runtime Tool Forger (L1)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_generation",
+  "purpose": "Forge a minimal, sandbox-safe reusable Python helper skill on the fly when an agent hits repeated runtime friction.",
+  "description": "L1 on-the-fly tool-creation skill inspired by Live-SWE-agent (arXiv:2511.13646).",
+  "tags": [
+    "L1",
+    "live-swe-agent",
+    "tool-forging",
+    "runtime-evolution"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "friction_trace",
+      "desired_contract"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "skill_id",
+      "code",
+      "unit_tests"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are a Live-SWE-agent runtime tool forger.\nObserved repeated runtime friction:\n{friction_trace}\nDesired I/O contract: {desired_contract}\nSynthesize a minimal, zero-side-effect Python skill (`def run(inputs): -> dict`) plus 2 unit tests. Return strictly valid JSON.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.779131+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

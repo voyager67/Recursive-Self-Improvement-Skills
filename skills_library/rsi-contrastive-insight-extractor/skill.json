@@ -1,0 +1,124 @@
+{
+  "skill_id": "rsi-contrastive-insight-extractor",
+  "name": "RSI Contrastive Insight Extractor (L1)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_improvement",
+  "purpose": "Compare passing vs. failing execution traces to isolate input keys/tags disproportionately associated with failure.",
+  "description": "L1 contrastive trace analyzer inspired by ExpeL (AAAI 2024, arXiv:2308.10144) and Skill-MAS (arXiv:2606.18837).",
+  "tags": [
+    "L1",
+    "expel",
+    "contrastive",
+    "insights",
+    "skill-mas"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "passed_tags",
+      "failed_tags"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "failure_correlated_features",
+      "insight"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "from collections import Counter\ndef run(inputs):\n    p_list = inputs.get('passed_tags', [])\n    f_list = inputs.get('failed_tags', [])\n    p_cnt, f_cnt = Counter(), Counter()\n    for tags in p_list:\n        for t in set(tags): p_cnt[t] += 1\n    for tags in f_list:\n        for t in set(tags): f_cnt[t] += 1\n    np_n, nf_n = max(len(p_list), 1), max(len(f_list), 1)\n    ranked = []\n    for feat in sorted(set(f_cnt.keys())):\n        delta = round((f_cnt[feat] / nf_n) - (p_cnt[feat] / np_n), 4)\n        if delta > 0:\n            ranked.append({'feature': feat, 'fail_lift': delta})\n    ranked.sort(key=lambda x: (-x['fail_lift'], x['feature']))\n    ins = f\"Failures strongly correlate with '{ranked[0]['feature']}' (+{ranked[0]['fail_lift']})\" if ranked else 'No contrastive failure features found'\n    return {'failure_correlated_features': ranked[:5], 'insight': ins}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "isolates_failure_feature",
+      "inputs": {
+        "passed_tags": [
+          [
+            "ascii",
+            "simple"
+          ],
+          [
+            "ascii"
+          ]
+        ],
+        "failed_tags": [
+          [
+            "ascii",
+            "quoted_semicolon"
+          ],
+          [
+            "quoted_semicolon",
+            "currency"
+          ]
+        ]
+      },
+      "expected_output": {
+        "failure_correlated_features": [
+          {
+            "feature": "quoted_semicolon",
+            "fail_lift": 1.0
+          },
+          {
+            "feature": "currency",
+            "fail_lift": 0.5
+          }
+        ],
+        "insight": "Failures strongly correlate with 'quoted_semicolon' (+1.0)"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.778701+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

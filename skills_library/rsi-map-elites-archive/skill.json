@@ -1,0 +1,140 @@
+{
+  "skill_id": "rsi-map-elites-archive",
+  "name": "RSI MAP-Elites Quality-Diversity Archive (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "meta_optimization",
+  "purpose": "Partition candidate skills into behavioral descriptor cells (complexity x cost) and retain the highest-fitness elite per cell.",
+  "description": "L2 Quality-Diversity archive skill inspired by OpenEvolve and CodeEvolve (arXiv:2510.14150).",
+  "tags": [
+    "L2",
+    "map-elites",
+    "quality-diversity",
+    "openevolve",
+    "archive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "candidates"
+    ],
+    "properties": {
+      "candidates": {
+        "type": "array"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "elites",
+      "cells_filled",
+      "best_overall"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    cands = inputs.get('candidates', [])\n    grid = {}\n    for c in cands:\n        comp = int(c.get('complexity', 10))\n        cost = float(c.get('cost_usd', 0.0))\n        fit = float(c.get('fitness', 0.0))\n        c_bin = 'small' if comp <= 20 else ('medium' if comp <= 50 else 'large')\n        k_bin = 'low' if cost <= 0.02 else ('mid' if cost <= 0.10 else 'high')\n        cell = f'{c_bin}:{k_bin}'\n        if cell not in grid or fit > float(grid[cell].get('fitness', -1e9)):\n            grid[cell] = c\n    elites = dict(sorted(grid.items()))\n    best = max(elites.values(), key=lambda x: float(x.get('fitness', 0.0))) if elites else None\n    return {'elites': elites, 'cells_filled': len(elites), 'best_overall': best}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "retains_diverse_elites",
+      "inputs": {
+        "candidates": [
+          {
+            "id": "c1",
+            "complexity": 12,
+            "cost_usd": 0.01,
+            "fitness": 0.7
+          },
+          {
+            "id": "c2",
+            "complexity": 15,
+            "cost_usd": 0.01,
+            "fitness": 0.85
+          },
+          {
+            "id": "c3",
+            "complexity": 45,
+            "cost_usd": 0.05,
+            "fitness": 0.92
+          }
+        ]
+      },
+      "expected_output": {
+        "elites": {
+          "medium:mid": {
+            "id": "c3",
+            "complexity": 45,
+            "cost_usd": 0.05,
+            "fitness": 0.92
+          },
+          "small:low": {
+            "id": "c2",
+            "complexity": 15,
+            "cost_usd": 0.01,
+            "fitness": 0.85
+          }
+        },
+        "cells_filled": 2,
+        "best_overall": {
+          "id": "c3",
+          "complexity": 45,
+          "cost_usd": 0.05,
+          "fitness": 0.92
+        }
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.778481+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

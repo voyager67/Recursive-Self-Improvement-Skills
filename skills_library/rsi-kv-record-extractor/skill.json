@@ -1,0 +1,122 @@
+{
+  "skill_id": "rsi-kv-record-extractor",
+  "name": "RSI Key-Value Record Extractor",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "active",
+  "domain": "structured_extraction",
+  "purpose": "Parse semicolon-delimited records with quoted values, multi-currency amounts ($, \u20ac, \u00a3), numbers, and booleans.",
+  "description": "Deterministic L0 extraction skill handling quoted delimiters, negative multi-currency values, and type normalization.",
+  "tags": [
+    "L0",
+    "extraction",
+    "parsing",
+    "currency",
+    "quoting"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "fields"
+    ],
+    "properties": {
+      "fields": {
+        "type": "object"
+      }
+    }
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    text = inputs.get('text', '')\n    parts, buf, in_quotes = [], [], False\n    for ch in text:\n        if ch == '\"':\n            in_quotes = not in_quotes\n            buf.append(ch)\n        elif ch == ';' and not in_quotes:\n            parts.append(''.join(buf))\n            buf = []\n        else:\n            buf.append(ch)\n    if buf:\n        parts.append(''.join(buf))\n    fields = {}\n    for part in parts:\n        if '=' not in part:\n            continue\n        k, v = part.split('=', 1)\n        k, v = k.strip().lower(), v.strip()\n        if len(v) >= 2 and v[0] == '\"' and v[-1] == '\"':\n            fields[k] = v[1:-1]\n            continue\n        vl = v.lower()\n        if vl == 'true':\n            fields[k] = True\n        elif vl == 'false':\n            fields[k] = False\n        else:\n            cleaned = v\n            for sym in ('$', '\u20ac', '\u00a3', ','):\n                cleaned = cleaned.replace(sym, '')\n            cleaned = cleaned.strip()\n            try:\n                fields[k] = float(cleaned) if '.' in cleaned else int(cleaned)\n            except ValueError:\n                fields[k] = v\n    return {'fields': fields}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "quoted_usd",
+      "inputs": {
+        "text": "Vendor=\"Acme; Labs\"; Amount=$1,250.50; Paid=true"
+      },
+      "expected_output": {
+        "fields": {
+          "vendor": "Acme; Labs",
+          "amount": 1250.5,
+          "paid": true
+        }
+      },
+      "description": ""
+    },
+    {
+      "name": "eur_negative",
+      "inputs": {
+        "text": "Client=\"EuroLab\"; Delta=-\u20ac850.25; Count=2"
+      },
+      "expected_output": {
+        "fields": {
+          "client": "EuroLab",
+          "delta": -850.25,
+          "count": 2
+        }
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865100+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

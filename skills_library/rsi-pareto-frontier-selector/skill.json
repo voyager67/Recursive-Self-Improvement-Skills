@@ -1,0 +1,126 @@
+{
+  "skill_id": "rsi-pareto-frontier-selector",
+  "name": "RSI Pareto Frontier Selector (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "meta_optimization",
+  "purpose": "Compute the exact non-dominated Pareto frontier over (accuracy maximize, regression minimize, complexity minimize, cost minimize).",
+  "description": "L2 Pareto-aware candidate selection skill inspired by GEPA (ICLR 2026 Oral, arXiv:2507.19457).",
+  "tags": [
+    "L2",
+    "pareto",
+    "gepa",
+    "selection",
+    "multi-objective"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "candidates"
+    ],
+    "properties": {
+      "candidates": {
+        "type": "array"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "pareto_ids",
+      "recommended_id"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    cands = inputs.get('candidates', [])\n    def dominates(a, b):\n        ge = (a['accuracy'] >= b['accuracy'] and a['regression'] <= b['regression'] and a['complexity'] <= b['complexity'] and a['cost'] <= b['cost'])\n        gt = (a['accuracy'] > b['accuracy'] or a['regression'] < b['regression'] or a['complexity'] < b['complexity'] or a['cost'] < b['cost'])\n        return ge and gt\n    frontier = []\n    for i, c in enumerate(cands):\n        if not any(dominates(other, c) for j, other in enumerate(cands) if i != j):\n            frontier.append(c)\n    frontier.sort(key=lambda x: (-x['accuracy'], x['regression'], x['complexity'], x['cost']))\n    rec = frontier[0]['id'] if frontier else None\n    return {'pareto_ids': [x['id'] for x in frontier], 'recommended_id': rec}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "filters_dominated",
+      "inputs": {
+        "candidates": [
+          {
+            "id": "a",
+            "accuracy": 0.9,
+            "regression": 0.0,
+            "complexity": 20,
+            "cost": 0.02
+          },
+          {
+            "id": "b",
+            "accuracy": 0.8,
+            "regression": 0.0,
+            "complexity": 25,
+            "cost": 0.03
+          },
+          {
+            "id": "c",
+            "accuracy": 0.95,
+            "regression": 0.0,
+            "complexity": 40,
+            "cost": 0.05
+          }
+        ]
+      },
+      "expected_output": {
+        "pareto_ids": [
+          "c",
+          "a"
+        ],
+        "recommended_id": "c"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.778597+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

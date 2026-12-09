@@ -1,0 +1,127 @@
+{
+  "skill_id": "rsi-interval-merger",
+  "name": "RSI Interval Merger",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "active",
+  "domain": "algorithmic_repair",
+  "purpose": "Merge unsorted, overlapping, touching, negative, or empty numeric intervals.",
+  "description": "Verified L0 algorithmic skill producing canonical minimal sorted disjoint intervals.",
+  "tags": [
+    "L0",
+    "algorithm",
+    "intervals",
+    "sorting"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "intervals"
+    ],
+    "properties": {
+      "intervals": {
+        "type": "array"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "merged"
+    ],
+    "properties": {
+      "merged": {
+        "type": "array"
+      }
+    }
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    ivs = inputs.get('intervals', [])\n    if not ivs:\n        return {'merged': []}\n    ivs = sorted(ivs, key=lambda p: (p[0], p[1]))\n    out = [list(ivs[0])]\n    for s, e in ivs[1:]:\n        if s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return {'merged': out}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "touching",
+      "inputs": {
+        "intervals": [
+          [
+            5,
+            8
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected_output": {
+        "merged": [
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "description": ""
+    },
+    {
+      "name": "empty",
+      "inputs": {
+        "intervals": []
+      },
+      "expected_output": {
+        "merged": []
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865282+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

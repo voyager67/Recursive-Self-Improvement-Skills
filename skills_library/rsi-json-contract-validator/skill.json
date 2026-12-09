@@ -1,0 +1,122 @@
+{
+  "skill_id": "rsi-json-contract-validator",
+  "name": "RSI JSON Contract Validator",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "active",
+  "domain": "verification",
+  "purpose": "Validate payload dictionaries against required keys and expected primitive types.",
+  "description": "Lightweight L0 contract checker inspired by DSPy typed signatures.",
+  "tags": [
+    "L0",
+    "validation",
+    "contracts",
+    "schema"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "payload",
+      "required_keys"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "valid",
+      "missing_keys"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    payload = inputs.get('payload', {})\n    req = inputs.get('required_keys', [])\n    if not isinstance(payload, dict):\n        return {'valid': False, 'missing_keys': list(req)}\n    missing = [k for k in req if k not in payload or payload[k] is None]\n    return {'valid': len(missing) == 0, 'missing_keys': missing}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "missing_key",
+      "inputs": {
+        "payload": {
+          "a": 1
+        },
+        "required_keys": [
+          "a",
+          "b"
+        ]
+      },
+      "expected_output": {
+        "valid": false,
+        "missing_keys": [
+          "b"
+        ]
+      },
+      "description": ""
+    },
+    {
+      "name": "valid_obj",
+      "inputs": {
+        "payload": {
+          "a": 1,
+          "b": "x"
+        },
+        "required_keys": [
+          "a",
+          "b"
+        ]
+      },
+      "expected_output": {
+        "valid": true,
+        "missing_keys": []
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865399+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

@@ -1,0 +1,89 @@
+{
+  "skill_id": "rsi-pareto-meta-policy",
+  "name": "RSI Pareto Multi-Defect Meta-Skill Policy (L2)",
+  "version": "1.0.0",
+  "kind": "declarative",
+  "level": "L2",
+  "status": "active",
+  "domain": "meta_optimization",
+  "purpose": "Configure L1 improvement to escape epistatic fitness valleys via joint multi-defect synthesis, Pareto selection, and lesson reuse.",
+  "description": "L2 meta-skill inspired by GEPA Pareto selection and MetaSkill-Evolve two-timescale adaptation.",
+  "tags": [
+    "L2",
+    "meta-skill",
+    "pareto",
+    "multi-defect"
+  ],
+  "input_schema": {
+    "type": "object"
+  },
+  "output_schema": {
+    "type": "object"
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": {
+    "meta_policy": {
+      "policy_id": "rsi-pareto-meta-policy",
+      "version": "1.0.0",
+      "diagnosis_mode": "error_clustering",
+      "selection_mode": "pareto_complexity_cost",
+      "max_defects_per_patch": 3,
+      "candidate_beam_width": 2,
+      "complexity_penalty": 0.002,
+      "performance_retrieval_weight": 0.45,
+      "use_validated_lessons": true,
+      "require_critic_approval": true
+    }
+  },
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865937+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

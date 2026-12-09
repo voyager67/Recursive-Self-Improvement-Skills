@@ -1,0 +1,113 @@
+{
+  "skill_id": "rsi-episodic-memory-pruner",
+  "name": "RSI Episodic Memory Pruner (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "memory_governance",
+  "purpose": "Bound episodic trace storage by evicting redundant passing traces while retaining high-surprise failures and recent successes.",
+  "description": "L2 bounded-memory pruner preserving informative contrastive experience under a strict capacity cap.",
+  "tags": [
+    "L2",
+    "memory",
+    "pruning",
+    "bounded-storage"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "traces",
+      "max_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "kept_ids",
+      "evicted_count"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    traces = inputs.get('traces', [])\n    cap = max(1, int(inputs.get('max_items', 10)))\n    # Prioritize failed traces (higher diagnostic surprise), then higher recency index\n    indexed = [(0 if not t.get('passed', True) else 1, -idx, str(t['id'])) for idx, t in enumerate(traces)]\n    indexed.sort()\n    kept = [tid for _, _, tid in indexed[:cap]]\n    return {'kept_ids': kept, 'evicted_count': max(0, len(traces) - len(kept))}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "keeps_failures_and_latest_passes",
+      "inputs": {
+        "max_items": 2,
+        "traces": [
+          {
+            "id": "t1",
+            "passed": true
+          },
+          {
+            "id": "t2",
+            "passed": false
+          },
+          {
+            "id": "t3",
+            "passed": true
+          }
+        ]
+      },
+      "expected_output": {
+        "kept_ids": [
+          "t2",
+          "t3"
+        ],
+        "evicted_count": 1
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.371038+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

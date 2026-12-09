@@ -1,0 +1,118 @@
+{
+  "skill_id": "rsi-poet-minimal-criterion-filter",
+  "name": "RSI POET Minimal-Criterion and Transfer Gate (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "open_ended_evolution",
+  "purpose": "Admit newly proposed tasks only if they satisfy POET's Minimal Criterion (neither trivially solved nor impossible) and identify cross-niche skill transfers.",
+  "description": "L2 open-ended co-evolution filter derived from POET (Wang et al., arXiv:1901.01753).",
+  "tags": [
+    "L2",
+    "poet",
+    "open-endedness",
+    "minimal-criterion",
+    "transfer",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "candidate_tasks"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "admitted_task_ids",
+      "rejected_too_easy",
+      "rejected_too_hard"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    mc_min = float(inputs.get('mc_min', 0.15))\n    mc_max = float(inputs.get('mc_max', 0.85))\n    admitted, easy, hard = [], [], []\n    for t in inputs.get('candidate_tasks', []):\n        s = float(t.get('score', 0.0))\n        tid = str(t['task_id'])\n        if s < mc_min:\n            hard.append(tid)\n        elif s > mc_max:\n            easy.append(tid)\n        else:\n            admitted.append(tid)\n    return {'admitted_task_ids': sorted(admitted), 'rejected_too_easy': sorted(easy), 'rejected_too_hard': sorted(hard)}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "applies_minimal_criterion",
+      "inputs": {
+        "candidate_tasks": [
+          {
+            "task_id": "t_easy",
+            "score": 0.95
+          },
+          {
+            "task_id": "t_goldilocks",
+            "score": 0.45
+          },
+          {
+            "task_id": "t_impossible",
+            "score": 0.05
+          }
+        ]
+      },
+      "expected_output": {
+        "admitted_task_ids": [
+          "t_goldilocks"
+        ],
+        "rejected_too_easy": [
+          "t_easy"
+        ],
+        "rejected_too_hard": [
+          "t_impossible"
+        ]
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.922916+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

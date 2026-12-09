@@ -1,0 +1,137 @@
+{
+  "skill_id": "rsi-rest-em-verifier-filter",
+  "name": "RSI ReST-EM Verifier-Precision Distillation Filter (L1)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L1",
+  "status": "active",
+  "domain": "self_training",
+  "purpose": "Filter self-generated trajectories using strict binary verifier outcomes and verifier precision threshold before lesson/dataset distillation.",
+  "description": "L1 trajectory filter derived from ReST-EM (Singh et al., TMLR 2024) and Verifier-is-the-Curriculum (arXiv:2607.09709, 2026).",
+  "tags": [
+    "L1",
+    "rest-em",
+    "verifier",
+    "distillation",
+    "self-training",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "trajectories"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "accepted_ids",
+      "acceptance_rate",
+      "distillation_safe"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    trajs = inputs.get('trajectories', [])\n    min_prec = float(inputs.get('min_verifier_precision', 0.90))\n    v_prec = float(inputs.get('verifier_precision', 1.0))\n    safe = v_prec >= min_prec\n    acc = [str(t['id']) for t in trajs if safe and bool(t.get('verified_pass')) and not bool(t.get('had_regression'))]\n    rate = round(len(acc) / len(trajs), 4) if trajs else 0.0\n    return {'accepted_ids': acc, 'acceptance_rate': rate, 'distillation_safe': safe}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "filters_verified_only",
+      "inputs": {
+        "verifier_precision": 0.98,
+        "trajectories": [
+          {
+            "id": "t1",
+            "verified_pass": true,
+            "had_regression": false
+          },
+          {
+            "id": "t2",
+            "verified_pass": false,
+            "had_regression": false
+          },
+          {
+            "id": "t3",
+            "verified_pass": true,
+            "had_regression": true
+          }
+        ]
+      },
+      "expected_output": {
+        "accepted_ids": [
+          "t1"
+        ],
+        "acceptance_rate": 0.3333,
+        "distillation_safe": true
+      },
+      "description": ""
+    },
+    {
+      "name": "blocks_noisy_verifier",
+      "inputs": {
+        "verifier_precision": 0.7,
+        "trajectories": [
+          {
+            "id": "t1",
+            "verified_pass": true,
+            "had_regression": false
+          }
+        ]
+      },
+      "expected_output": {
+        "accepted_ids": [],
+        "acceptance_rate": 0.0,
+        "distillation_safe": false
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.923035+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

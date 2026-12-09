@@ -1,0 +1,89 @@
+{
+  "skill_id": "rsi-seal-self-edit-synthesizer",
+  "name": "RSI SEAL Self-Edit Directive Synthesizer (L2)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L2",
+  "status": "active",
+  "domain": "self_adaptation",
+  "purpose": "Restructure new domain evidence into self-edit directives (synthetic verified examples + update hyperparameters) for lasting adaptation.",
+  "description": "L2 self-edit directive synthesizer derived from SEAL: Self-Adapting Language Models (MIT, arXiv:2506.10943, Jun 2025).",
+  "tags": [
+    "L2",
+    "seal",
+    "self-edits",
+    "adaptation",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "new_domain_context",
+      "current_gaps"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "self_edit_examples",
+      "update_directives"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are a SEAL self-edit synthesizer.\nNew domain evidence: {new_domain_context}\nObserved capability gaps: {current_gaps}\nRestructure the knowledge into concise verified 'self_edit_examples' and structured 'update_directives' (for external skill updates or future open-weight SFT). Return strictly valid JSON.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.923405+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

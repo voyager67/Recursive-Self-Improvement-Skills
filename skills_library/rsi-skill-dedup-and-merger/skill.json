@@ -1,0 +1,129 @@
+{
+  "skill_id": "rsi-skill-dedup-and-merger",
+  "name": "RSI Skill Deduplication and Consolidation Analyzer (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "library_governance",
+  "purpose": "Detect redundant skills sharing identical domain and high tag/contract Jaccard similarity, recommending which dominated skill to retire.",
+  "description": "L2 skill-library self-organization skill preventing unbounded library bloat and retrieval collisions.",
+  "tags": [
+    "L2",
+    "deduplication",
+    "consolidation",
+    "self-organization"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "skills"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "retire_ids",
+      "keep_ids"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    skills = inputs.get('skills', [])\n    thresh = float(inputs.get('similarity_threshold', 0.75))\n    retire = set()\n    for i in range(len(skills)):\n        for j in range(i + 1, len(skills)):\n            a, b = skills[i], skills[j]\n            if a.get('domain') != b.get('domain'):\n                continue\n            ta, tb = set(a.get('tags', [])), set(b.get('tags', []))\n            sim = len(ta & tb) / len(ta | tb) if (ta | tb) else 0.0\n            if sim >= thresh:\n                sa, sb = float(a.get('score', 0.0)), float(b.get('score', 0.0))\n                retire.add(b['id'] if sa >= sb else a['id'])\n    keep = [s['id'] for s in skills if s['id'] not in retire]\n    return {'retire_ids': sorted(retire), 'keep_ids': sorted(keep)}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "retires_weaker_duplicate",
+      "inputs": {
+        "skills": [
+          {
+            "id": "s1",
+            "domain": "parse",
+            "tags": [
+              "kv",
+              "usd",
+              "quote"
+            ],
+            "score": 0.95
+          },
+          {
+            "id": "s2",
+            "domain": "parse",
+            "tags": [
+              "kv",
+              "usd",
+              "quote"
+            ],
+            "score": 0.6
+          },
+          {
+            "id": "s3",
+            "domain": "alg",
+            "tags": [
+              "interval"
+            ],
+            "score": 1.0
+          }
+        ]
+      },
+      "expected_output": {
+        "retire_ids": [
+          "s2"
+        ],
+        "keep_ids": [
+          "s1",
+          "s3"
+        ]
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.370868+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

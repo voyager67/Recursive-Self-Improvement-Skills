@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsi-skills"
+version = "1.2.0"
+description = "Contract-Verified Bounded Recursive Self-Improving Skills: a research-grade AI/ML system for discovering, creating, evaluating, evolving, and validating reusable skills."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "RSI-Skills Research Engineering"}
+]
+keywords = ["recursive-self-improvement", "skill-learning", "meta-learning", "llm-agents", "ai-ml"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "pydantic>=1.10,<3.0",
+  "pyyaml>=6.0",
+  "httpx>=0.25.0",
+  "jsonschema>=4.18.0",
+  "click>=8.1.0",
+  "rich>=13.0.0",
+  "numpy>=1.24.0",
+  "scipy>=1.10.0",
+]
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.7.0"]
+dev = ["pytest>=7.4.0", "ruff>=0.4.0", "mypy>=1.8.0"]
+
+[project.scripts]
+rsi-skills = "rsi_skills.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff.lint]
+# Keep the lint policy stable across Ruff releases.
+select = ["E4", "E7", "E9", "F"]

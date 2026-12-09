@@ -1,0 +1,112 @@
+{
+  "skill_id": "rsi-batch-log-parser",
+  "name": "RSI Batch Log Line Parser",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "active",
+  "domain": "workflow_composition",
+  "purpose": "Parse a batch of semi-structured log lines into typed row dictionaries for downstream aggregation.",
+  "description": "Stage-1 L0 parser designed to compose directly with rsi-tabular-normalizer.",
+  "tags": [
+    "L0",
+    "workflow",
+    "batch",
+    "parsing"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "records"
+    ],
+    "properties": {
+      "records": {
+        "type": "array"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "rows"
+    ],
+    "properties": {
+      "rows": {
+        "type": "array"
+      }
+    }
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    rows = []\n    for line in inputs.get('records', []):\n        parts, buf, in_q = [], [], False\n        for ch in line:\n            if ch == '\"':\n                in_q = not in_q\n                buf.append(ch)\n            elif ch == ';' and not in_q:\n                parts.append(''.join(buf))\n                buf = []\n            else:\n                buf.append(ch)\n        if buf:\n            parts.append(''.join(buf))\n        row = {}\n        for p in parts:\n            if '=' not in p:\n                continue\n            k, v = p.split('=', 1)\n            k, v = k.strip().lower(), v.strip()\n            if len(v) >= 2 and v[0] == '\"' and v[-1] == '\"':\n                row[k] = v[1:-1]\n            else:\n                cl = v.replace('$', '').replace('\u20ac', '').replace('\u00a3', '').replace(',', '').strip()\n                try:\n                    row[k] = float(cl)\n                except ValueError:\n                    row[k] = v\n        rows.append(row)\n    return {'rows': rows}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "batch_parse",
+      "inputs": {
+        "records": [
+          "ID=1; Category=\"GPU; Core\"; Value=$2.5; Unit=k_usd"
+        ]
+      },
+      "expected_output": {
+        "rows": [
+          {
+            "id": 1.0,
+            "category": "GPU; Core",
+            "value": 2.5,
+            "unit": "k_usd"
+          }
+        ]
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865730+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

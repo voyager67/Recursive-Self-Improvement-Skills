@@ -1,0 +1,16 @@
+{
+  "skill_id": "sample_model_extractor",
+  "name": "Sample Model-Invocation Extractor",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L0",
+  "status": "candidate",
+  "domain": "structured_extraction",
+  "purpose": "Invoke a configured model connector with sanitized prompt and JSON schema.",
+  "description": "Model-invocation skill example compatible with Fable 5.2, GPT-6 Astra, or local fixtures.",
+  "tags": ["model_invocation", "extraction"],
+  "input_schema": {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}}},
+  "output_schema": {"type": "object", "required": ["fields"]},
+  "prompt_template": "Extract key-value fields as JSON from: {text}",
+  "model_requirements": ["claude-fable-5-2", "gpt-6-astra", "fixture-fable-5.2-sim"]
+}

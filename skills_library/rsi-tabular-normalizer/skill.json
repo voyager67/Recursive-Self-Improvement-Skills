@@ -1,0 +1,128 @@
+{
+  "skill_id": "rsi-tabular-normalizer",
+  "name": "RSI Tabular Normalizer and Aggregator",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "active",
+  "domain": "data_transformation",
+  "purpose": "Deduplicate rows by ID, filter nulls, normalize units (cents, usd, k_usd, m_usd) to USD, and aggregate by category.",
+  "description": "Deterministic L0 tabular transformation skill with ID deduplication and multi-scale unit conversion.",
+  "tags": [
+    "L0",
+    "transformation",
+    "deduplication",
+    "units",
+    "aggregation"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "rows"
+    ],
+    "properties": {
+      "rows": {
+        "type": "array"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "totals",
+      "count"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    rows = inputs.get('rows', [])\n    totals, seen_ids, count = {}, set(), 0\n    mult = {'usd': 1.0, 'cents': 0.01, 'k_usd': 1000.0, 'm_usd': 1000000.0}\n    for r in rows:\n        rid = r.get('id')\n        if rid is not None:\n            if rid in seen_ids:\n                continue\n            seen_ids.add(rid)\n        raw_val = r.get('value')\n        if raw_val is None:\n            continue\n        unit = str(r.get('unit', 'usd')).strip().lower()\n        val = float(raw_val) * mult.get(unit, 1.0)\n        cat = str(r.get('category', '')).strip().lower()\n        totals[cat] = round(totals.get(cat, 0.0) + val, 2)\n        count += 1\n    return {'totals': dict(sorted(totals.items())), 'count': count}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "dedup_and_units",
+      "inputs": {
+        "rows": [
+          {
+            "id": "1",
+            "category": "GPU",
+            "value": 1.5,
+            "unit": "k_usd"
+          },
+          {
+            "id": "1",
+            "category": "gpu",
+            "value": 1.5,
+            "unit": "k_usd"
+          },
+          {
+            "id": "2",
+            "category": "gpu",
+            "value": 500,
+            "unit": "cents"
+          },
+          {
+            "id": "3",
+            "category": "gpu",
+            "value": null,
+            "unit": "usd"
+          }
+        ]
+      },
+      "expected_output": {
+        "totals": {
+          "gpu": 1505.0
+        },
+        "count": 2
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865218+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

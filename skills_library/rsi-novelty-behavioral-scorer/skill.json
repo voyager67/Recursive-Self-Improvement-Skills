@@ -1,0 +1,140 @@
+{
+  "skill_id": "rsi-novelty-behavioral-scorer",
+  "name": "RSI Behavioral Novelty Scorer (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "open_ended_evolution",
+  "purpose": "Compute k-NN Hamming behavioral novelty of candidate pass/fail bitvectors against the archive to protect stepping stones.",
+  "description": "L2 behavioral novelty scorer inspired by Lehman & Stanley Novelty Search and OMNI (ICLR 2024).",
+  "tags": [
+    "L2",
+    "novelty-search",
+    "omni",
+    "stepping-stones",
+    "diversity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "candidate_vector",
+      "archive_vectors"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "novelty_score",
+      "is_novel"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    cand = [int(bool(x)) for x in inputs.get('candidate_vector', [])]\n    arch = [[int(bool(x)) for x in v] for v in inputs.get('archive_vectors', [])]\n    k = max(1, int(inputs.get('k_neighbors', 3)))\n    if not arch or not cand:\n        return {'novelty_score': 1.0, 'is_novel': True}\n    dists = sorted(sum(1 for a, b in zip(cand, v) if a != b) / max(len(cand), 1) for v in arch)\n    top_k = dists[:min(k, len(dists))]\n    score = round(sum(top_k) / len(top_k), 4)\n    return {'novelty_score': score, 'is_novel': score >= float(inputs.get('novelty_threshold', 0.25))}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "scores_novel_behavior",
+      "inputs": {
+        "candidate_vector": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "archive_vectors": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected_output": {
+        "novelty_score": 0.875,
+        "is_novel": true
+      },
+      "description": ""
+    },
+    {
+      "name": "detects_duplicate_behavior",
+      "inputs": {
+        "candidate_vector": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "archive_vectors": [
+          [
+            1,
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected_output": {
+        "novelty_score": 0.0,
+        "is_novel": false
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.371164+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

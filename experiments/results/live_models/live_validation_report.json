@@ -1,0 +1,31 @@
+{
+  "report_type": "LIVE_MODEL_VALIDATION",
+  "is_live_api": false,
+  "recorded_at": "2026-12-07T02:49:43.881987+00:00",
+  "primary_provider_check": {
+    "provider": "anthropic",
+    "model_id": "claude-fable-5-2",
+    "status": "BLOCKED",
+    "reason": "BLOCKED: Missing credential in environment variable ANTHROPIC_API_KEY.",
+    "is_live_api": false
+  },
+  "secondary_provider_check": {
+    "provider": "openai",
+    "model_id": "gpt-6.2-astra",
+    "status": "BLOCKED",
+    "reason": "BLOCKED: Missing credential in environment variable OPENAI_API_KEY.",
+    "is_live_api": false
+  },
+  "budgets": {
+    "max_generations": 3,
+    "max_budget_usd": 2.0,
+    "max_wall_time_sec": 180.0
+  },
+  "status": "BLOCKED",
+  "summary": "Live-model validation BLOCKED for claude-fable-5-2: BLOCKED: Missing credential in environment variable ANTHROPIC_API_KEY.. No live numbers were fabricated. Supply credentials and network access to execute.",
+  "external_run_commands": [
+    "export ANTHROPIC_API_KEY='your-anthropic-key'",
+    "export OPENAI_API_KEY='your-openai-key'",
+    "python3 experiments/run_live.py --primary anthropic --secondary openai --max-budget-usd 2.0"
+  ]
+}

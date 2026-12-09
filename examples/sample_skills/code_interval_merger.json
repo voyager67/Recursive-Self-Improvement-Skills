@@ -1,0 +1,19 @@
+{
+  "skill_id": "sample_interval_merger",
+  "name": "Sample Interval Merger",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "candidate",
+  "domain": "algorithmic_repair",
+  "purpose": "Merge overlapping and touching intervals.",
+  "description": "Validated executable code skill example.",
+  "tags": ["intervals", "algorithm", "sample"],
+  "input_schema": {"type": "object", "required": ["intervals"], "properties": {"intervals": {"type": "array"}}},
+  "output_schema": {"type": "object", "required": ["merged"], "properties": {"merged": {"type": "array"}}},
+  "code": "def run(inputs):\n    ivs = inputs.get('intervals', [])\n    if not ivs:\n        return {'merged': []}\n    ivs = sorted(ivs, key=lambda p: (p[0], p[1]))\n    out = [list(ivs[0])]\n    for s, e in ivs[1:]:\n        if s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return {'merged': out}\n",
+  "test_suite": [
+    {"name": "touching", "inputs": {"intervals": [[5, 8], [1, 5]]}, "expected_output": {"merged": [[1, 8]]}},
+    {"name": "empty", "inputs": {"intervals": []}, "expected_output": {"merged": []}}
+  ]
+}

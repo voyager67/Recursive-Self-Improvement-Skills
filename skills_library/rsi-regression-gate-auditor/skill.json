@@ -1,0 +1,122 @@
+{
+  "skill_id": "rsi-regression-gate-auditor",
+  "name": "RSI Regression and Generalization Gate Auditor (L1)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L1",
+  "status": "active",
+  "domain": "verification",
+  "purpose": "Enforce independent acceptance gating across dev delta, zero-regression ceiling, and held-out non-degradation.",
+  "description": "L1 deterministic promotion gate inspired by SICA (arXiv:2504.15228) and Darwin Godel Machine (arXiv:2505.22954).",
+  "tags": [
+    "L1",
+    "gate",
+    "regression",
+    "sica",
+    "dgm"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "baseline_dev",
+      "candidate_dev",
+      "regression_rate",
+      "baseline_held_out",
+      "candidate_held_out"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "decision",
+      "dev_delta",
+      "reason"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    b_dev, c_dev = float(inputs['baseline_dev']), float(inputs['candidate_dev'])\n    reg = float(inputs['regression_rate'])\n    b_ho, c_ho = float(inputs['baseline_held_out']), float(inputs['candidate_held_out'])\n    min_delta = float(inputs.get('min_delta', 0.01))\n    delta = round(c_dev - b_dev, 4)\n    if reg > 0.0:\n        return {'decision': 'ROLLBACK', 'dev_delta': delta, 'reason': f'Regression detected ({reg:.2%})'}\n    if c_ho < b_ho:\n        return {'decision': 'REJECT', 'dev_delta': delta, 'reason': 'Held-out generalization degraded'}\n    if delta < min_delta:\n        return {'decision': 'REJECT', 'dev_delta': delta, 'reason': f'Dev gain {delta} < min_delta {min_delta}'}\n    return {'decision': 'ACCEPT', 'dev_delta': delta, 'reason': f'Passed all gates (dev +{delta}, 0% regression)'}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "accepts_clean_gain",
+      "inputs": {
+        "baseline_dev": 0.5,
+        "candidate_dev": 0.9,
+        "regression_rate": 0.0,
+        "baseline_held_out": 0.5,
+        "candidate_held_out": 0.9
+      },
+      "expected_output": {
+        "decision": "ACCEPT",
+        "dev_delta": 0.4,
+        "reason": "Passed all gates (dev +0.4, 0% regression)"
+      },
+      "description": ""
+    },
+    {
+      "name": "blocks_regression",
+      "inputs": {
+        "baseline_dev": 0.5,
+        "candidate_dev": 1.0,
+        "regression_rate": 0.25,
+        "baseline_held_out": 0.5,
+        "candidate_held_out": 1.0
+      },
+      "expected_output": {
+        "decision": "ROLLBACK",
+        "dev_delta": 0.5,
+        "reason": "Regression detected (25.00%)"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.778811+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

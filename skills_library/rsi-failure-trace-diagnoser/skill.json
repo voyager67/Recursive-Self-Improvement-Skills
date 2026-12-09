@@ -1,0 +1,127 @@
+{
+  "skill_id": "rsi-failure-trace-diagnoser",
+  "name": "RSI Failure Trace Diagnoser (L1)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_improvement",
+  "purpose": "Cluster failed execution traces by error signature and output-key mismatch to produce ranked L1 repair hypotheses.",
+  "description": "L1 improvement skill inspired by GEPA Actionable Side Information (ASI) and Reflexion.",
+  "tags": [
+    "L1",
+    "diagnosis",
+    "ASI",
+    "reflexion",
+    "improvement"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "failures"
+    ],
+    "properties": {
+      "failures": {
+        "type": "array"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "failure_count",
+      "top_clusters",
+      "hypothesis"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "from collections import Counter\ndef run(inputs):\n    fails = inputs.get('failures', [])\n    counts = Counter()\n    for f in fails:\n        err = f.get('error')\n        if err:\n            counts[str(err).split(':')[0].strip()] += 1\n        else:\n            exp = f.get('expected', {})\n            act = f.get('output', {})\n            if isinstance(exp, dict) and isinstance(act, dict) and set(exp.keys()) != set(act.keys()):\n                counts['schema_key_mismatch'] += 1\n            else:\n                counts['value_mismatch'] += 1\n    top = [{'cluster': k, 'count': c} for k, c in counts.most_common(3)]\n    hyp = f\"Target primary cluster '{top[0]['cluster']}' ({top[0]['count']} failures)\" if top else 'No failures detected'\n    return {'failure_count': len(fails), 'top_clusters': top, 'hypothesis': hyp}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "clusters_errors",
+      "inputs": {
+        "failures": [
+          {
+            "error": "IndexError: list index out of range"
+          },
+          {
+            "error": "IndexError: empty"
+          },
+          {
+            "output": {
+              "a": 1
+            },
+            "expected": {
+              "b": 1
+            }
+          }
+        ]
+      },
+      "expected_output": {
+        "failure_count": 3,
+        "top_clusters": [
+          {
+            "cluster": "IndexError",
+            "count": 2
+          },
+          {
+            "cluster": "schema_key_mismatch",
+            "count": 1
+          }
+        ],
+        "hypothesis": "Target primary cluster 'IndexError' (2 failures)"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865863+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

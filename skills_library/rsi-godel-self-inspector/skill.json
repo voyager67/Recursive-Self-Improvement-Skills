@@ -1,0 +1,90 @@
+{
+  "skill_id": "rsi-godel-self-inspector",
+  "name": "RSI Godel Self-Referential Inspector (L2)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L2",
+  "status": "active",
+  "domain": "meta_optimization",
+  "purpose": "Execute bounded self-referential inspection (self_inspect -> interact -> self_update -> continue_improve) against immutable external utility.",
+  "description": "L2 self-referential policy inspector inspired by Godel Agent (arXiv:2410.04444).",
+  "tags": [
+    "L2",
+    "godel-agent",
+    "self-inspection",
+    "meta-skill"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "current_policy",
+      "utility_report",
+      "remaining_budget"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "action",
+      "proposed_policy_diff",
+      "rationale"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are a bounded Godel Agent L2 inspector.\nCurrent improvement policy: {current_policy}\nIndependent utility report: {utility_report}\nRemaining budget: {remaining_budget}\nChoose one action from [self_inspect, interact, self_update, stop] and return strictly valid JSON with 'action', 'proposed_policy_diff', 'rationale'.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.779093+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

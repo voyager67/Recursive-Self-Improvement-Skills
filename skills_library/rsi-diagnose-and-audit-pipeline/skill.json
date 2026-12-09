@@ -1,0 +1,124 @@
+{
+  "skill_id": "rsi-diagnose-and-audit-pipeline",
+  "name": "RSI Failure-Diagnose and Safety-Audit Composite (L1)",
+  "version": "1.0.0",
+  "kind": "composite",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_improvement",
+  "purpose": "Composite L1 workflow pairing trace failure clustering with static candidate safety & complexity auditing.",
+  "description": "L1 composite governance skill chaining rsi-failure-trace-diagnoser -> rsi-code-safety-auditor.",
+  "tags": [
+    "L1",
+    "composite",
+    "governance",
+    "diagnosis",
+    "security"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "failures",
+      "code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "safe",
+      "findings",
+      "loc"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [
+    {
+      "step_id": "diagnose",
+      "skill_id": "rsi-failure-trace-diagnoser",
+      "skill_version": null,
+      "input_mapping": {
+        "failures": "inputs.failures"
+      }
+    },
+    {
+      "step_id": "audit",
+      "skill_id": "rsi-code-safety-auditor",
+      "skill_version": null,
+      "input_mapping": {
+        "code": "inputs.code"
+      }
+    }
+  ],
+  "dependencies": [
+    "rsi-failure-trace-diagnoser",
+    "rsi-code-safety-auditor"
+  ],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "diagnoses_and_audits_clean_candidate",
+      "inputs": {
+        "failures": [
+          {
+            "error": "ValueError: bad float"
+          }
+        ],
+        "code": "def run(inputs):\n    return {'ok': True}\n"
+      },
+      "expected_output": {
+        "safe": true,
+        "findings": [],
+        "loc": 2
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.779202+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

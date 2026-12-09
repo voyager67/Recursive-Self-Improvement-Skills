@@ -1,0 +1,90 @@
+{
+  "skill_id": "rsi-evolutionary-crossover-synthesizer",
+  "name": "RSI Evolutionary Crossover Synthesizer (L1)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_improvement",
+  "purpose": "Recombine complementary strengths of two Pareto-elite parent skills into a unified hybrid candidate.",
+  "description": "L1 evolutionary crossover skill inspired by EvoPrompt (ICLR 2024) and FunSearch.",
+  "tags": [
+    "L1",
+    "crossover",
+    "evoprompt",
+    "evolutionary",
+    "model_invocation"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "parent_a_code",
+      "parent_b_code",
+      "complementary_strengths"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "hybrid_code",
+      "rationale"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are an L1 Evolutionary Crossover Synthesizer.\nParent A:\n{parent_a_code}\n\nParent B:\n{parent_b_code}\n\nComplementary strengths to preserve: {complementary_strengths}\nSynthesize a minimal hybrid Python skill (`def run(inputs): -> dict`) combining both parents' strengths without increasing bloat. Return strictly valid JSON.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.371207+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

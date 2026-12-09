@@ -1,0 +1,118 @@
+{
+  "skill_id": "rsi-thompson-sampling-allocator",
+  "name": "RSI UCB1 / Bandit Compute Allocator (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "compute_allocation",
+  "purpose": "Allocate the next evolution compute budget across domains/skills using deterministic UCB1 scoring over historical gain per unit cost.",
+  "description": "L2 bandit compute allocator balancing high-yield skill domains with under-explored domains.",
+  "tags": [
+    "L2",
+    "bandit",
+    "ucb1",
+    "allocator",
+    "budget"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "arms",
+      "total_rounds"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "selected_arm",
+      "arm_scores"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "import math\ndef run(inputs):\n    arms = inputs.get('arms', [])\n    T = max(1, int(inputs.get('total_rounds', 1)))\n    scored = []\n    for a in arms:\n        n = int(a.get('pulls', 0))\n        mean_g = float(a.get('mean_gain', 0.0))\n        val = 9999.0 if n == 0 else round(mean_g + math.sqrt(2.0 * math.log(T + 1.0) / n), 4)\n        scored.append({'arm': str(a['name']), 'ucb1': val})\n    scored.sort(key=lambda x: (-x['ucb1'], x['arm']))\n    return {'selected_arm': scored[0]['arm'] if scored else None, 'arm_scores': scored}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "selects_unexplored_then_best",
+      "inputs": {
+        "total_rounds": 10,
+        "arms": [
+          {
+            "name": "parsing",
+            "pulls": 5,
+            "mean_gain": 0.6
+          },
+          {
+            "name": "alg",
+            "pulls": 0,
+            "mean_gain": 0.0
+          }
+        ]
+      },
+      "expected_output": {
+        "selected_arm": "alg",
+        "arm_scores": [
+          {
+            "arm": "alg",
+            "ucb1": 9999.0
+          },
+          {
+            "arm": "parsing",
+            "ucb1": 1.5794
+          }
+        ]
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.371093+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

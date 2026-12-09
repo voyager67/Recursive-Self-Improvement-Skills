@@ -1,0 +1,116 @@
+{
+  "skill_id": "rsi-code-safety-auditor",
+  "name": "RSI Code Safety and Complexity Auditor",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L0",
+  "status": "active",
+  "domain": "security_audit",
+  "purpose": "Statically inspect Python code strings for risky calls/imports and measure non-empty LOC complexity.",
+  "description": "L0 pre-flight security & complexity checker inspired by DGM/STOP safety controls.",
+  "tags": [
+    "L0",
+    "security",
+    "audit",
+    "complexity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code"
+    ],
+    "properties": {
+      "code": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "safe",
+      "findings",
+      "loc"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "import re\ndef run(inputs):\n    code = str(inputs.get('code', ''))\n    risky = ['import os', 'import subprocess', 'import socket', 'eval(', 'exec(', 'open(', '__subclasses__']\n    findings = [tok for tok in risky if tok in code]\n    loc = sum(1 for ln in code.splitlines() if ln.strip() and not ln.strip().startswith('#'))\n    return {'safe': len(findings) == 0, 'findings': findings, 'loc': loc}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "catches_os",
+      "inputs": {
+        "code": "import os\ndef run(i): return {}"
+      },
+      "expected_output": {
+        "safe": false,
+        "findings": [
+          "import os"
+        ],
+        "loc": 2
+      },
+      "description": ""
+    },
+    {
+      "name": "clean_fn",
+      "inputs": {
+        "code": "def run(i):\n    return {'ok': True}"
+      },
+      "expected_output": {
+        "safe": true,
+        "findings": [],
+        "loc": 2
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865618+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

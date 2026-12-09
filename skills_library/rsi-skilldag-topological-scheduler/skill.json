@@ -1,0 +1,130 @@
+{
+  "skill_id": "rsi-skilldag-topological-scheduler",
+  "name": "RSI SkillDAG Typed Skill Graph Scheduler (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "skill_composition",
+  "purpose": "Compute a valid Kahn topological execution order for a typed skill dependency DAG and detect circular dependencies.",
+  "description": "L2 typed skill graph scheduler derived from SkillDAG (Bai et al., arXiv:2606.03056, Jun 2026).",
+  "tags": [
+    "L2",
+    "skilldag",
+    "dag",
+    "composition",
+    "topological-sort",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "edges"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "valid_dag",
+      "execution_order"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "from collections import defaultdict, deque\ndef run(inputs):\n    edges = inputs.get('edges', [])\n    nodes = set(inputs.get('nodes', []))\n    adj = defaultdict(list)\n    indeg = defaultdict(int)\n    for u, v in edges:\n        nodes.add(u)\n        nodes.add(v)\n        adj[u].append(v)\n        indeg[v] += 1\n    q = deque(sorted(n for n in nodes if indeg[n] == 0))\n    order = []\n    while q:\n        curr = q.popleft()\n        order.append(curr)\n        for nxt in sorted(adj[curr]):\n            indeg[nxt] -= 1\n            if indeg[nxt] == 0:\n                q.append(nxt)\n    valid = len(order) == len(nodes)\n    return {'valid_dag': valid, 'execution_order': order if valid else []}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "valid_dag_order",
+      "inputs": {
+        "edges": [
+          [
+            "parse",
+            "normalize"
+          ],
+          [
+            "normalize",
+            "aggregate"
+          ]
+        ]
+      },
+      "expected_output": {
+        "valid_dag": true,
+        "execution_order": [
+          "parse",
+          "normalize",
+          "aggregate"
+        ]
+      },
+      "description": ""
+    },
+    {
+      "name": "detects_cycle",
+      "inputs": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a"
+          ]
+        ]
+      },
+      "expected_output": {
+        "valid_dag": false,
+        "execution_order": []
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.922975+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

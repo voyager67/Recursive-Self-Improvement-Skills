@@ -1,0 +1,89 @@
+{
+  "skill_id": "rsi-adversarial-edge-case-proposer",
+  "name": "RSI Adversarial Edge-Case Proposer (L1)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L1",
+  "status": "active",
+  "domain": "verification",
+  "purpose": "Red-team an active skill by proposing tricky OOD boundary test cases quarantined for human/policy review before benchmark versioning.",
+  "description": "L1 adversarial verifier-hardening skill preventing silent overfitting to weak test suites.",
+  "tags": [
+    "L1",
+    "red-team",
+    "adversarial-tests",
+    "ood",
+    "model_invocation"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "skill_code",
+      "input_schema"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "proposed_edge_cases",
+      "quarantine_notice"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are an adversarial QA red-teamer.\nInspect this skill:\n{skill_code}\nInput schema: {input_schema}\nPropose 3 tricky boundary/OOD test cases that might break it (empty inputs, unicode, negatives, nested delimiters).\nReturn strictly valid JSON with 'proposed_edge_cases' and 'quarantine_notice'.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.371247+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

@@ -1,0 +1,111 @@
+{
+  "skill_id": "rsi-dream-replay-policy-evaluator",
+  "name": "RSI Dream-RSI Replay Policy Evaluator (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "meta_optimization",
+  "purpose": "Score candidate L2 policies offline by replaying historical discovery traces (measuring win-rate lift and cost reduction without live rollouts).",
+  "description": "L2 offline replay policy evaluator derived from Dream-RSI (arXiv:2609.14858, Sep 2026).",
+  "tags": [
+    "L2",
+    "dream-rsi",
+    "replay-simulator",
+    "offline-eval",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "replay_episodes",
+      "policy_max_defects"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "predicted_solve_rate",
+      "episodes_replayed"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    eps = inputs.get('replay_episodes', [])\n    cap = int(inputs.get('policy_max_defects', 1))\n    solved = sum(1 for e in eps if int(e.get('coupled_defects', 1)) <= cap)\n    rate = round(solved / len(eps), 4) if eps else 0.0\n    return {'predicted_solve_rate': rate, 'episodes_replayed': len(eps)}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "replays_historical_episodes",
+      "inputs": {
+        "policy_max_defects": 3,
+        "replay_episodes": [
+          {
+            "coupled_defects": 1
+          },
+          {
+            "coupled_defects": 2
+          },
+          {
+            "coupled_defects": 3
+          },
+          {
+            "coupled_defects": 4
+          }
+        ]
+      },
+      "expected_output": {
+        "predicted_solve_rate": 0.75,
+        "episodes_replayed": 4
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.923289+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

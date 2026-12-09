@@ -1,0 +1,113 @@
+{
+  "skill_id": "rsi-island-population-router",
+  "name": "RSI Island Population Router (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "meta_optimization",
+  "purpose": "Manage isolated evolutionary skill islands, migrate top elites across islands, and flag stagnant islands for reset.",
+  "description": "L2 island-model evolution manager inspired by DeepMind FunSearch (Nature 2024) and OpenEvolve.",
+  "tags": [
+    "L2",
+    "islands",
+    "funsearch",
+    "evolution",
+    "diversity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "islands"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "best_island",
+      "migrant",
+      "stagnant_islands"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    islands = inputs.get('islands', [])\n    if not islands:\n        return {'best_island': None, 'migrant': None, 'stagnant_islands': []}\n    scored = sorted(islands, key=lambda isl: float(isl.get('best_score', 0.0)), reverse=True)\n    best = scored[0]\n    threshold = float(best.get('best_score', 0.0)) - float(inputs.get('reset_gap', 0.25))\n    stagnant = [isl['name'] for isl in scored[1:] if float(isl.get('best_score', 0.0)) <= threshold and int(isl.get('gens_without_gain', 0)) >= 2]\n    return {'best_island': best['name'], 'migrant': best.get('best_skill_id'), 'stagnant_islands': sorted(stagnant)}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "identifies_migrant_and_reset",
+      "inputs": {
+        "islands": [
+          {
+            "name": "isl_a",
+            "best_score": 0.95,
+            "best_skill_id": "s_v3",
+            "gens_without_gain": 0
+          },
+          {
+            "name": "isl_b",
+            "best_score": 0.5,
+            "best_skill_id": "s_v1",
+            "gens_without_gain": 3
+          }
+        ]
+      },
+      "expected_output": {
+        "best_island": "isl_a",
+        "migrant": "s_v3",
+        "stagnant_islands": [
+          "isl_b"
+        ]
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.778651+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

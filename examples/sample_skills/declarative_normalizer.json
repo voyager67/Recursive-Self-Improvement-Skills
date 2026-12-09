@@ -1,0 +1,22 @@
+{
+  "skill_id": "sample_label_normalizer",
+  "name": "Sample Label Normalizer",
+  "version": "1.0.0",
+  "kind": "declarative",
+  "level": "L0",
+  "status": "candidate",
+  "domain": "data_transformation",
+  "purpose": "Normalize label whitespace and casing deterministically.",
+  "description": "Declarative skill example with zero exec() surface.",
+  "tags": ["declarative", "normalization"],
+  "input_schema": {"type": "object", "required": ["label"], "properties": {"label": {"type": "string"}}},
+  "output_schema": {"type": "object", "required": ["label"], "properties": {"label": {"type": "string"}}},
+  "declarative_rules": {
+    "field_transforms": {
+      "label": {"source": "label", "ops": ["strip", "lower"]}
+    }
+  },
+  "test_suite": [
+    {"name": "trim_lower", "inputs": {"label": "  GPU Pool  "}, "expected_output": {"label": "gpu pool"}}
+  ]
+}

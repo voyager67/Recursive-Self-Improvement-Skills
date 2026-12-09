@@ -1,0 +1,116 @@
+{
+  "skill_id": "rsi-autoguide-context-matcher",
+  "name": "RSI AutoGuide Conditional Guideline Matcher (L1)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_retrieval",
+  "purpose": "Match current task/state keywords against IF-context-THEN-guideline rules distilled from offline trajectories.",
+  "description": "L1 state-aware guideline selector derived from AutoGuide (Fu et al., NeurIPS 2024, arXiv:2403.08978).",
+  "tags": [
+    "L1",
+    "autoguide",
+    "guidelines",
+    "context-aware",
+    "retrieval",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "state_text",
+      "guidelines"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "matched_guidelines",
+      "match_count"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    st = str(inputs.get('state_text', '')).lower()\n    matched = []\n    for g in inputs.get('guidelines', []):\n        triggers = [str(t).lower() for t in g.get('if_keywords', [])]\n        if triggers and all(t in st for t in triggers):\n            matched.append(str(g['then_guideline']))\n    return {'matched_guidelines': matched, 'match_count': len(matched)}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "matches_conditional_rule",
+      "inputs": {
+        "state_text": "Parsing invoice with quoted semicolon and EUR symbol",
+        "guidelines": [
+          {
+            "if_keywords": [
+              "quoted",
+              "semicolon"
+            ],
+            "then_guideline": "Use stateful quote-aware scanner instead of str.split(';')"
+          },
+          {
+            "if_keywords": [
+              "interval",
+              "sorted"
+            ],
+            "then_guideline": "Sort intervals by (start, end) before merging"
+          }
+        ]
+      },
+      "expected_output": {
+        "matched_guidelines": [
+          "Use stateful quote-aware scanner instead of str.split(';')"
+        ],
+        "match_count": 1
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.923236+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

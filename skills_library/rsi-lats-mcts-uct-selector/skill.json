@@ -1,0 +1,128 @@
+{
+  "skill_id": "rsi-lats-mcts-uct-selector",
+  "name": "RSI LATS Monte Carlo Tree Search UCT Selector (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "tree_search",
+  "purpose": "Rank candidate skill-evolution branches using LATS Upper Confidence Bound for Trees (UCT = value + c * sqrt(ln(N) / n_i)).",
+  "description": "L2 tree-search branch selector derived from LATS (ICML 2024, arXiv:2310.04406).",
+  "tags": [
+    "L2",
+    "lats",
+    "mcts",
+    "uct",
+    "tree-search",
+    "paper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "nodes",
+      "parent_visits"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "selected_node_id",
+      "ranked_uct"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "import math\ndef run(inputs):\n    nodes = inputs.get('nodes', [])\n    N = max(1, int(inputs.get('parent_visits', 1)))\n    c = float(inputs.get('exploration_c', 1.4142))\n    scored = []\n    for nd in nodes:\n        n_i = int(nd.get('visits', 0))\n        val = float(nd.get('value', 0.0))\n        uct = 9999.0 if n_i == 0 else round(val + c * math.sqrt(math.log(N + 1.0) / n_i), 4)\n        scored.append({'id': str(nd['id']), 'uct': uct})\n    scored.sort(key=lambda x: (-x['uct'], x['id']))\n    sel = scored[0]['id'] if scored else None\n    return {'selected_node_id': sel, 'ranked_uct': scored}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "prefers_unvisited_then_high_uct",
+      "inputs": {
+        "parent_visits": 10,
+        "nodes": [
+          {
+            "id": "b1",
+            "value": 0.9,
+            "visits": 8
+          },
+          {
+            "id": "b2",
+            "value": 0.7,
+            "visits": 1
+          },
+          {
+            "id": "b3",
+            "value": 0.0,
+            "visits": 0
+          }
+        ]
+      },
+      "expected_output": {
+        "selected_node_id": "b3",
+        "ranked_uct": [
+          {
+            "id": "b3",
+            "uct": 9999.0
+          },
+          {
+            "id": "b2",
+            "uct": 2.8899
+          },
+          {
+            "id": "b1",
+            "uct": 1.6742
+          }
+        ]
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "paper_derived_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:59:33.922833+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

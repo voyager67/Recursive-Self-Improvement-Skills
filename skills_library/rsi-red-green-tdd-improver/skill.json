@@ -1,0 +1,89 @@
+{
+  "skill_id": "rsi-red-green-tdd-improver",
+  "name": "RSI Red-Green TDD Skill Improver (L1)",
+  "version": "1.0.0",
+  "kind": "model_invocation",
+  "level": "L1",
+  "status": "active",
+  "domain": "skill_improvement",
+  "purpose": "Generate minimal, regression-safe candidate code patches from failing traces using Red-Green TDD discipline.",
+  "description": "L1 model-invocation skill inspired by obra/superpowers TDD and Darwin Godel Machine empirical validation.",
+  "tags": [
+    "L1",
+    "tdd",
+    "patching",
+    "model_invocation"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "skill_code",
+      "diagnosis",
+      "failing_examples"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "code",
+      "hypothesis"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": null,
+  "declarative_rules": null,
+  "prompt_template": "You are an L1 Red-Green TDD Skill Improver.\nCurrent code:\n{skill_code}\n\nRoot-cause diagnosis: {diagnosis}\nFailing dev cases (DO NOT break existing regression cases): {failing_examples}\nReturn strictly valid JSON with keys 'hypothesis' and 'code' defining `def run(inputs): -> dict`.",
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [
+    "claude-fable-5-2",
+    "gpt-6.2-astra",
+    "fixture-fable-5.2-sim"
+  ],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:27:40.865903+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

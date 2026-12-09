@@ -1,0 +1,115 @@
+{
+  "skill_id": "rsi-cost-pareto-router",
+  "name": "RSI Cost-Pareto Skill and Model Router (L2)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L2",
+  "status": "active",
+  "domain": "model_routing",
+  "purpose": "Route each incoming task to a zero-cost verified code skill if reliable, else to the lowest-cost model meeting the reliability floor within USD budget.",
+  "description": "L2 cost-aware inference router optimizing quality-per-dollar across verified code skills and hosted frontier models.",
+  "tags": [
+    "L2",
+    "routing",
+    "cost-pareto",
+    "efficiency",
+    "multi-model"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "routes",
+      "min_reliability",
+      "remaining_budget_usd"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "selected_route",
+      "estimated_cost_usd",
+      "reason"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    routes = inputs.get('routes', [])\n    min_rel = float(inputs.get('min_reliability', 0.85))\n    budget = float(inputs.get('remaining_budget_usd', 1.0))\n    eligible = [r for r in routes if float(r.get('reliability', 0.0)) >= min_rel and float(r.get('cost_usd', 0.0)) <= budget]\n    if eligible:\n        eligible.sort(key=lambda r: (float(r.get('cost_usd', 0.0)), float(r.get('latency_ms', 0.0)), -float(r.get('reliability', 0.0))))\n        best = eligible[0]\n        return {'selected_route': str(best['name']), 'estimated_cost_usd': float(best['cost_usd']), 'reason': 'lowest_cost_meeting_reliability'}\n    affordable = [r for r in routes if float(r.get('cost_usd', 0.0)) <= budget]\n    if affordable:\n        affordable.sort(key=lambda r: (-float(r.get('reliability', 0.0)), float(r.get('cost_usd', 0.0))))\n        best = affordable[0]\n        return {'selected_route': str(best['name']), 'estimated_cost_usd': float(best['cost_usd']), 'reason': 'best_reliability_within_budget'}\n    return {'selected_route': None, 'estimated_cost_usd': 0.0, 'reason': 'no_route_within_budget'}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "prefers_zero_cost_verified_skill",
+      "inputs": {
+        "min_reliability": 0.9,
+        "remaining_budget_usd": 1.0,
+        "routes": [
+          {
+            "name": "claude-fable-5-2",
+            "reliability": 0.96,
+            "cost_usd": 0.04,
+            "latency_ms": 800
+          },
+          {
+            "name": "verified_code_skill",
+            "reliability": 0.99,
+            "cost_usd": 0.0,
+            "latency_ms": 20
+          }
+        ]
+      },
+      "expected_output": {
+        "selected_route": "verified_code_skill",
+        "estimated_cost_usd": 0.0,
+        "reason": "lowest_cost_meeting_reliability"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.371359+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

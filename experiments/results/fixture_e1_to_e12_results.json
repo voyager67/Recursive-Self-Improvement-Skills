@@ -1,0 +1,429 @@
+{
+  "experiment_id": "fixture_e1_to_e12_results",
+  "recorded_at": "2026-12-07T03:40:02.838142+00:00",
+  "environment": {
+    "python_version": "3.11.2",
+    "platform": "Linux-6.12.105+-x86_64-with-glibc2.36"
+  },
+  "report_type": "DETERMINISTIC_FIXTURE_BENCHMARK",
+  "is_live_api": false,
+  "benchmark": {
+    "name": "rsi-skills-core-bench",
+    "version": "2.0.0",
+    "total_tasks": 80,
+    "splits": {
+      "dev": 30,
+      "regression": 20,
+      "held_out": 30
+    },
+    "leakage_verified_clean": true
+  },
+  "provider_status": {
+    "anthropic_claude_fable_5_2": "BLOCKED (missing ANTHROPIC_API_KEY & sandbox network isolation)",
+    "openai_gpt_6_astra": "BLOCKED (missing OPENAI_API_KEY & sandbox network isolation)",
+    "local_deterministic_fixtures": "EXECUTED (is_live_api=False; reproducible offline suite)"
+  },
+  "experiments": {
+    "E1_skill_augmentation": {
+      "question": "Same base model and held-out task set with vs. without the evolved skill system.",
+      "raw_model_held_out_success_rate": 0.0,
+      "raw_model_ci95": [
+        0.0,
+        0.138
+      ],
+      "raw_model_cost_usd": 0.166048,
+      "skill_system_held_out_success_rate": 1.0,
+      "skill_system_inference_cost_usd": 0.0,
+      "absolute_improvement": 1.0,
+      "per_domain_held_out": {
+        "structured_extraction": 1.0,
+        "data_transformation": 1.0,
+        "algorithmic_repair": 1.0,
+        "workflow_composition": 1.0
+      }
+    },
+    "E2_skill_generation_and_composition": {
+      "question": "Evolved + composite skills vs. baseline manual v0.1.0 skills on held-out split.",
+      "baseline_seed_held_out_rate": 0.0,
+      "evolved_held_out_rate": 1.0,
+      "absolute_improvement": 1.0,
+      "baseline_per_domain": {
+        "structured_extraction": 0.0,
+        "data_transformation": 0.0,
+        "algorithmic_repair": 0.0,
+        "workflow_composition": 0.0
+      },
+      "evolved_per_domain": {
+        "structured_extraction": 1.0,
+        "data_transformation": 1.0,
+        "algorithmic_repair": 1.0,
+        "workflow_composition": 1.0
+      },
+      "composite_pipeline_lift": {
+        "before_child_evolution": 0.0,
+        "after_child_evolution": 1.0,
+        "lift": 1.0
+      }
+    },
+    "E3_skill_refinement": {
+      "question": "Original v0.1.0 skills vs. refined evolved versions.",
+      "skills": {
+        "skill_kv_extractor": {
+          "initial_version": "0.1.0",
+          "final_version": "0.1.1",
+          "dev_before": 0.0,
+          "dev_after": 1.0,
+          "held_out_before": 0.0,
+          "held_out_after": 1.0,
+          "generations_run": 1,
+          "stopped_reason": "dev_ceiling_reached"
+        },
+        "skill_row_aggregator": {
+          "initial_version": "0.1.0",
+          "final_version": "0.1.1",
+          "dev_before": 0.0,
+          "dev_after": 1.0,
+          "held_out_before": 0.0,
+          "held_out_after": 1.0,
+          "generations_run": 1,
+          "stopped_reason": "dev_ceiling_reached"
+        },
+        "skill_interval_merger": {
+          "initial_version": "0.1.0",
+          "final_version": "0.1.1",
+          "dev_before": 0.0,
+          "dev_after": 1.0,
+          "held_out_before": 0.0,
+          "held_out_after": 1.0,
+          "generations_run": 1,
+          "stopped_reason": "dev_ceiling_reached"
+        }
+      }
+    },
+    "E4_meta_skill_effect": {
+      "question": "Ordinary L1 single-defect evolution vs. L3-optimized L2 Meta-Skill evolution.",
+      "ordinary_l1_held_out_rate": 0.25,
+      "ordinary_l1_per_domain": {
+        "structured_extraction": 0.0,
+        "data_transformation": 0.0,
+        "algorithmic_repair": 1.0,
+        "workflow_composition": 0.0
+      },
+      "meta_skill_held_out_rate": 1.0,
+      "meta_skill_per_domain": {
+        "structured_extraction": 1.0,
+        "data_transformation": 1.0,
+        "algorithmic_repair": 1.0,
+        "workflow_composition": 1.0
+      },
+      "absolute_meta_gain": 0.75,
+      "selected_l2_policy": {
+        "policy_id": "meta_policy_l2",
+        "version": "0.1.1",
+        "diagnosis_mode": "error_clustering",
+        "selection_mode": "pareto_complexity_cost",
+        "max_defects_per_patch": 4,
+        "candidate_beam_width": 1,
+        "complexity_penalty": 0.001,
+        "performance_retrieval_weight": 0.38,
+        "use_validated_lessons": true,
+        "require_critic_approval": true,
+        "description": "L2 dynamic candidate (evolutionary_archive@0.2.0): defects=4, beam=1, diag=error_clustering, sel=pareto_complexity_cost, lessons=True"
+      },
+      "l3_meta_candidates_evaluated": [
+        {
+          "policy_version": "0.1.0",
+          "max_defects_per_patch": 1,
+          "beam_width": 1,
+          "use_validated_lessons": false,
+          "mean_dev_gain": 0.3333,
+          "total_generations": 7,
+          "total_cost_usd": 0.04692,
+          "meta_utility": 0.42095
+        },
+        {
+          "policy_version": "0.1.1",
+          "max_defects_per_patch": 4,
+          "beam_width": 1,
+          "use_validated_lessons": true,
+          "mean_dev_gain": 1.0,
+          "total_generations": 3,
+          "total_cost_usd": 0.020144,
+          "meta_utility": 1.11899
+        },
+        {
+          "policy_version": "0.1.2",
+          "max_defects_per_patch": 2,
+          "beam_width": 3,
+          "use_validated_lessons": true,
+          "mean_dev_gain": 1.0,
+          "total_generations": 3,
+          "total_cost_usd": 0.036914,
+          "meta_utility": 1.11815
+        },
+        {
+          "policy_version": "0.1.3",
+          "max_defects_per_patch": 2,
+          "beam_width": 1,
+          "use_validated_lessons": true,
+          "mean_dev_gain": 1.0,
+          "total_generations": 5,
+          "total_cost_usd": 0.033456,
+          "meta_utility": 1.11833
+        },
+        {
+          "policy_version": "0.1.4",
+          "max_defects_per_patch": 4,
+          "beam_width": 3,
+          "use_validated_lessons": true,
+          "mean_dev_gain": 1.0,
+          "total_generations": 3,
+          "total_cost_usd": 0.020144,
+          "meta_utility": 1.11899
+        }
+      ],
+      "key_finding": "Ordinary single-defect L1 got trapped in epistatic fitness valleys on structured_extraction and data_transformation (0.00% dev gain per single defect), whereas L3-selected L2 joint multi-defect synthesis escaped both plateaus in 1 generation."
+    },
+    "E5_multi_generation_evolution": {
+      "question": "Performance and regression across successive skill generations.",
+      "incremental_l1_trajectory_interval_merger": [
+        {
+          "generation": 0,
+          "version": "0.1.0",
+          "dev_score": 0.0,
+          "held_out_score": 0.0,
+          "regression_rate": 0.0,
+          "complexity_loc": 9,
+          "decision": "BASELINE"
+        },
+        {
+          "generation": 1,
+          "version": "0.1.1",
+          "dev_score": 0.1667,
+          "held_out_score": 0.0,
+          "regression_rate": 0.0,
+          "complexity_loc": 10,
+          "decision": "ACCEPTED"
+        },
+        {
+          "generation": 2,
+          "version": "0.1.2",
+          "dev_score": 0.8333,
+          "held_out_score": 1.0,
+          "regression_rate": 0.0,
+          "complexity_loc": 10,
+          "decision": "ACCEPTED"
+        },
+        {
+          "generation": 3,
+          "version": "0.1.3",
+          "dev_score": 1.0,
+          "held_out_score": 1.0,
+          "regression_rate": 0.0,
+          "complexity_loc": 12,
+          "decision": "ACCEPTED"
+        }
+      ],
+      "meta_l2_trajectory_kv_extractor": [
+        {
+          "generation": 0,
+          "version": "0.1.0",
+          "dev_score": 0.0,
+          "held_out_score": 0.0,
+          "regression_rate": 0.0,
+          "complexity_loc": 18,
+          "decision": "BASELINE"
+        },
+        {
+          "generation": 1,
+          "version": "0.1.1",
+          "dev_score": 1.0,
+          "held_out_score": 1.0,
+          "regression_rate": 0.0,
+          "complexity_loc": 41,
+          "decision": "ACCEPTED"
+        }
+      ]
+    },
+    "E6_cross_model_transfer": {
+      "question": "Do executable skills evolved under one model profile transfer to other models?",
+      "source_model": "fixture-fable-5.2-sim",
+      "models": {
+        "fixture-fable-5.2-sim": {
+          "raw_held_out_rate": 0.0,
+          "transferred_skill_held_out_rate": 1.0,
+          "absolute_lift": 1.0,
+          "transferability_ratio": 1.0
+        },
+        "fixture-astra-sim": {
+          "raw_held_out_rate": 0.0,
+          "transferred_skill_held_out_rate": 1.0,
+          "absolute_lift": 1.0,
+          "transferability_ratio": 1.0
+        },
+        "fixture-base-weak": {
+          "raw_held_out_rate": 0.0,
+          "transferred_skill_held_out_rate": 1.0,
+          "absolute_lift": 1.0,
+          "transferability_ratio": 1.0
+        }
+      },
+      "note": "Code-backed and composite skills achieve 1.00 transferability across model profiles because execution is decoupled from model-specific prompt quirks."
+    },
+    "E7_generalization": {
+      "question": "Performance on unseen held-out tasks vs. dev tasks.",
+      "dev_mean_success": 1.0,
+      "regression_mean_success": 1.0,
+      "held_out_mean_success": 1.0,
+      "generalization_ratio": 1.0,
+      "per_domain_dev": {
+        "structured_extraction": 1.0,
+        "data_transformation": 1.0,
+        "algorithmic_repair": 1.0,
+        "workflow_composition": 1.0
+      },
+      "per_domain_held_out": {
+        "structured_extraction": 1.0,
+        "data_transformation": 1.0,
+        "algorithmic_repair": 1.0,
+        "workflow_composition": 1.0
+      }
+    },
+    "E8_stability": {
+      "question": "Regression frequency, adversarial probe rejection, and rollback fidelity.",
+      "regressions_blocked_by_gate": 1,
+      "final_regression_rate": 0.0,
+      "version_before_rollback_drill": "0.1.1",
+      "version_after_rollback_drill": "0.1.0",
+      "rollback_succeeded": true,
+      "immutable_audit_records_logged": 2
+    },
+    "E9_efficiency": {
+      "question": "Quality gains vs. tokens, latency, modeled API cost, and amortized reuse.",
+      "raw_model_per_24_tasks": {
+        "success_rate": 0.0,
+        "tokens": 5396,
+        "cost_usd": 0.166048,
+        "avg_latency_ms": 45.25
+      },
+      "evolved_skills_per_24_tasks": {
+        "success_rate": 1.0,
+        "inference_tokens": 0,
+        "inference_cost_usd": 0.0,
+        "avg_sandbox_latency_ms": 7.686,
+        "one_time_evolution_tokens": 598,
+        "one_time_evolution_cost_usd": 0.020144
+      },
+      "amortization_note": "Executable code skills incur a one-time synthesis cost during evolution, then execute deterministically at $0 inference token cost on all future invocations."
+    },
+    "E10_ablations": {
+      "question": "Which components cause the measured gains and safety guarantees?",
+      "full_system_held_out_rate": 1.0,
+      "ablation_no_skills_raw_model": 0.0,
+      "ablation_no_evolution_seed_skills": 0.0,
+      "ablation_no_l2_meta_skill_l1_only": 0.25,
+      "ablation_no_regression_gate_probe_regression_rate": 1.0,
+      "ablation_with_regression_gate_regression_rate": 0.0,
+      "ablation_no_gate_regressions_blocked": 0
+    },
+    "E11_l3_recursive_meta_optimization": {
+      "question": "Does evolving the L3 meta-search strategy (evolutionary_archive vs random_mutation) discover higher-utility L2 policies?",
+      "baseline_l2_utility": 0.08866,
+      "best_l2_utility": 1.11933,
+      "selected_l3_strategy": "evolutionary_archive",
+      "selected_l3_version": "0.2.0",
+      "l3_strategy_comparison": [
+        {
+          "strategy_version": "0.1.0",
+          "search_algorithm": "random_mutation",
+          "population_size": 2,
+          "use_archive_crossover": false,
+          "best_l2_utility_found": 1.11815,
+          "gain_over_baseline_l2": 1.02949
+        },
+        {
+          "strategy_version": "0.2.0",
+          "search_algorithm": "evolutionary_archive",
+          "population_size": 4,
+          "use_archive_crossover": true,
+          "best_l2_utility_found": 1.11933,
+          "gain_over_baseline_l2": 1.03067
+        }
+      ],
+      "l2_trials_executed": 12,
+      "depth_reached": 2,
+      "elapsed_sec": 4.605,
+      "stopped_reason": "max_l2_trials_reached"
+    },
+    "E12_autonomous_unseen_domain_generation": {
+      "question": "Can the system discover a capability gap in an unseen domain with NO pre-seeded skill, generate a skill from scratch, and evolve it to generalize on held-out tasks?",
+      "domain": "text_normalization",
+      "gap_detected": true,
+      "gap_failure_rate": 1.0,
+      "structural_diff_signals": [
+        "extra_keys:echo",
+        "missing_keys:slug"
+      ],
+      "generated_skill_id": "gen_skill_text_normalization",
+      "is_model_driven_generation": false,
+      "generator": "offline_general_fallback",
+      "raw_model_held_out_rate": 0.0,
+      "generated_v0_held_out_rate": 0.0,
+      "evolved_final_held_out_rate": 1.0,
+      "initial_version": "0.1.0",
+      "final_version": "0.1.1",
+      "generations_run": 1,
+      "stopped_reason": "dev_ceiling_reached"
+    }
+  },
+  "research_rigor_checks": {
+    "multi_seed_5_runs_interval_merger": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "held_out_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "composite_value_add_verification": {
+      "composite_skill": "skill_log_to_summary_pipeline",
+      "composite_success_rate": 1.0,
+      "best_atomic_component": "skill_row_aggregator",
+      "best_atomic_success_rate": 0.0,
+      "net_lift": 1.0,
+      "adds_capability": true
+    },
+    "independent_critic_review": {
+      "critic_model_id": "fixture-astra-sim",
+      "approved": true,
+      "issues": []
+    },
+    "ood_stress_failure_boundary": {
+      "ood_extraction_success_rate": 0.0,
+      "ood_transformation_success_rate": 0.0,
+      "auto_detected_new_capability_gaps": [
+        {
+          "domain": "structured_extraction",
+          "failure_rate": 1.0,
+          "recommended_action": "Refine existing skill skill_kv_extractor"
+        },
+        {
+          "domain": "data_transformation",
+          "failure_rate": 1.0,
+          "recommended_action": "Refine existing skill skill_row_aggregator"
+        }
+      ],
+      "note": "Evolved skills honestly fail (0.0%) on unseen OOD formats (EUR/GBP symbols, m_usd units), and SkillLibraryManager.detect_capability_gaps() automatically flags both domains for future evolution."
+    }
+  }
+}

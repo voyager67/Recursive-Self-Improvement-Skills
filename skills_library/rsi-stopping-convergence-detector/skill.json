@@ -1,0 +1,127 @@
+{
+  "skill_id": "rsi-stopping-convergence-detector",
+  "name": "RSI Recursive Convergence and Stopping Detector (L3)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L3",
+  "status": "active",
+  "domain": "recursive_meta_optimization",
+  "purpose": "Inspect multi-generation utility, budget, depth, and plateau history to decide CONTINUE vs STOP vs ROLLBACK.",
+  "description": "L3 bounded-recursion controller inspired by STOP (arXiv:2310.02304) and Meta^n (arXiv:2608.24735).",
+  "tags": [
+    "L3",
+    "convergence",
+    "stopping-criteria",
+    "stop",
+    "meta-n"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "scores",
+      "depth",
+      "max_depth",
+      "spent_usd",
+      "max_budget_usd"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "action",
+      "reason"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    scores = [float(s) for s in inputs.get('scores', [])]\n    depth, max_d = int(inputs['depth']), int(inputs['max_depth'])\n    spent, max_b = float(inputs['spent_usd']), float(inputs['max_budget_usd'])\n    patience = int(inputs.get('plateau_patience', 2))\n    if spent >= max_b:\n        return {'action': 'STOP', 'reason': 'budget_exhausted'}\n    if depth >= max_d:\n        return {'action': 'STOP', 'reason': 'max_recursion_depth_reached'}\n    if scores and scores[-1] >= 1.0:\n        return {'action': 'STOP', 'reason': 'ceiling_reached'}\n    if len(scores) >= 2 and scores[-1] < scores[-2] - 0.05:\n        return {'action': 'ROLLBACK', 'reason': 'utility_degradation_detected'}\n    if len(scores) >= patience + 1:\n        window = scores[-(patience + 1):]\n        if max(window) - min(window) < 0.005:\n            return {'action': 'STOP', 'reason': 'plateau_converged'}\n    return {'action': 'CONTINUE', 'reason': 'improving_within_budget'}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "detects_plateau",
+      "inputs": {
+        "scores": [
+          0.4,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "depth": 1,
+        "max_depth": 2,
+        "spent_usd": 0.5,
+        "max_budget_usd": 5.0
+      },
+      "expected_output": {
+        "action": "STOP",
+        "reason": "plateau_converged"
+      },
+      "description": ""
+    },
+    {
+      "name": "detects_degradation",
+      "inputs": {
+        "scores": [
+          0.8,
+          0.6
+        ],
+        "depth": 1,
+        "max_depth": 2,
+        "spent_usd": 0.5,
+        "max_budget_usd": 5.0
+      },
+      "expected_output": {
+        "action": "ROLLBACK",
+        "reason": "utility_degradation_detected"
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T05:50:32.778974+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}

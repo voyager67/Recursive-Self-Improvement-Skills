@@ -1,0 +1,148 @@
+{
+  "skill_id": "rsi-paired-bootstrap-significance",
+  "name": "RSI Paired Significance Gate (L1)",
+  "version": "1.0.0",
+  "kind": "code",
+  "level": "L1",
+  "status": "active",
+  "domain": "statistical_evaluation",
+  "purpose": "Compute exact discordant-pair McNemar chi-square statistic and win/loss delta between baseline and candidate binary outcomes.",
+  "description": "L1 statistical significance skill preventing noisy promotions on small benchmarks.",
+  "tags": [
+    "L1",
+    "statistics",
+    "mcnemar",
+    "significance",
+    "evaluation"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "baseline_pass",
+      "candidate_pass"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "wins",
+      "losses",
+      "mcnemar_chi2",
+      "significant_p05"
+    ]
+  },
+  "preconditions": [],
+  "expected_capability": "",
+  "code": "def run(inputs):\n    base = [bool(x) for x in inputs.get('baseline_pass', [])]\n    cand = [bool(x) for x in inputs.get('candidate_pass', [])]\n    wins = sum(1 for b, c in zip(base, cand) if (not b) and c)\n    losses = sum(1 for b, c in zip(base, cand) if b and (not c))\n    disc = wins + losses\n    chi2 = round(((abs(wins - losses) - 1.0) ** 2) / disc, 4) if disc > 0 and abs(wins - losses) >= 1 else 0.0\n    sig = (wins > losses) and (chi2 >= 3.8415)\n    return {'wins': wins, 'losses': losses, 'mcnemar_chi2': chi2, 'significant_p05': sig}\n",
+  "declarative_rules": null,
+  "prompt_template": null,
+  "composite_steps": [],
+  "dependencies": [],
+  "model_requirements": [],
+  "permissions": {
+    "allow_network": false,
+    "allow_filesystem_read": false,
+    "allow_filesystem_write": false,
+    "allow_subprocess": false,
+    "allowed_imports": [
+      "re",
+      "json",
+      "math",
+      "statistics",
+      "collections",
+      "itertools",
+      "functools",
+      "datetime",
+      "decimal",
+      "heapq",
+      "bisect",
+      "string"
+    ],
+    "requires_human_approval": false
+  },
+  "resource_limits": {
+    "timeout_sec": 3.0,
+    "max_memory_mb": 128,
+    "max_cpu_sec": 2,
+    "max_tokens": 2048
+  },
+  "test_suite": [
+    {
+      "name": "significant_improvement",
+      "inputs": {
+        "baseline_pass": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "candidate_pass": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "expected_output": {
+        "wins": 8,
+        "losses": 0,
+        "mcnemar_chi2": 6.125,
+        "significant_p05": true
+      },
+      "description": ""
+    },
+    {
+      "name": "noisy_tie",
+      "inputs": {
+        "baseline_pass": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "candidate_pass": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "expected_output": {
+        "wins": 2,
+        "losses": 1,
+        "mcnemar_chi2": 0.0,
+        "significant_p05": false
+      },
+      "description": ""
+    }
+  ],
+  "evaluation_metrics": [
+    "task_success_rate",
+    "execution_success_rate",
+    "latency_ms"
+  ],
+  "parent_skill_id": null,
+  "parent_version": null,
+  "derived_from": [],
+  "rollback_version": null,
+  "author": "rsi-skills-library",
+  "generator": "curated_verified_skill",
+  "generation": 0,
+  "created_at": "2026-12-07T06:09:49.370554+00:00",
+  "creation_rationale": "",
+  "performance_history": [],
+  "known_limitations": [],
+  "compatibility": []
+}
